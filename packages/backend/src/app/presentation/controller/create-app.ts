@@ -4,6 +4,7 @@ import type { LobbyUseCases } from '@/lobby/application/use-cases';
 import type { ProfileUseCases } from '@/profile/application/use-cases';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
+import { suspiciousRequestLogger } from '@/security/presentation/controller/middleware/suspicious-request-logger';
 import { getHealth } from '@/health/application/get-health';
 import { registerAuthRoute } from '@/auth/presentation/controller/routes/auth-route';
 import { registerHealthRoute } from '@/health/presentation/controller/routes/health-route';
@@ -30,6 +31,7 @@ export const createApp = (options: CreateAppOptions) => {
   const app = new Hono();
   const getHealthUseCase = options.getHealth ?? getHealth;
 
+  app.use('*', suspiciousRequestLogger());
   app.use(
     '*',
     cors({
